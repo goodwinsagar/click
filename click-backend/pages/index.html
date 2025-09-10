@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Short URL Generator</title>
+    <style>
+      /* Reset some default styles */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f7fa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .container {
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        width: 450px;
+        text-align: center;
+      }
+
+      h1 {
+        color: #476eae;
+        margin-bottom: 30px;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+        transition: 0.3s;
+      }
+
+      input[type="text"]:focus {
+        border-color: #476eae;
+        outline: none;
+        box-shadow: 0 0 8px rgba(71, 110, 174, 0.3);
+      }
+
+      button {
+        background-color: #476eae;
+        color: #fff;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background-color: #3b5d94;
+      }
+
+      .result {
+        margin-top: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f1f3f6;
+        padding: 12px 15px;
+        border-radius: 8px;
+      }
+
+      .result input {
+        border: none;
+        background: transparent;
+        width: 80%;
+        font-size: 16px;
+        color: #333;
+      }
+
+      .result button {
+        background-color: #476eae;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+
+      .result button:hover {
+        background-color: #3b5d94;
+      }
+
+      #generateNewBtn {
+        background-color: #6c8ec2;
+        margin-left: 10px;
+      }
+
+      #generateNewBtn:hover {
+        background-color: #5b7bb2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Short URL Generator</h1>
+
+      <input type="text" id="longURL" placeholder="Enter your long URL here" />
+      <div>
+        <button id="generateBtn">Generate Short URL</button>
+        <button id="generateNewBtn" style="display: none">Generate New</button>
+      </div>
+
+      <div class="result" id="resultBox" style="display: none">
+        <input type="text" id="shortURL" readonly />
+        <button id="copyBtn">Copy</button>
+      </div>
+    </div>
+
+    <script>
+      const generateBtn = document.getElementById("generateBtn");
+      const generateNewBtn = document.getElementById("generateNewBtn");
+      const resultBox = document.getElementById("resultBox");
+      const shortURLInput = document.getElementById("shortURL");
+      const copyBtn = document.getElementById("copyBtn");
+      const longURLInput = document.getElementById("longURL");
+
+      generateBtn.addEventListener("click", async () => {
+        const longURL = longURLInput.value.trim();
+        if (!longURL) {
+          alert("Please enter a URL");
+          return;
+        }
+
+        try {
+          const response = await fetch("/get-short-url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: longURL }),
+          });
+
+          if (!response.ok) {
+            const data = await response.json();
+            alert(data.detail || "Error generating short URL");
+            return;
+          }
+
+          const data = await response.json();
+          shortURLInput.value = data.shortURL;
+          resultBox.style.display = "flex";
+          generateNewBtn.style.display = "inline-block";
+        } catch (error) {
+          alert("Network error");
+          console.error(error);
+        }
+      });
+
+      copyBtn.addEventListener("click", () => {
+        shortURLInput.select();
+        shortURLInput.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(shortURLInput.value);
+        alert("Copied to clipboard!");
+      });
+
+      generateNewBtn.addEventListener("click", () => {
+        longURLInput.value = "";
+        shortURLInput.value = "";
+        resultBox.style.display = "none";
+        generateNewBtn.style.display = "none";
+        longURLInput.focus();
+      });
+    </script>
+  </body>
+</html>
