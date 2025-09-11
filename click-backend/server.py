@@ -10,11 +10,11 @@ from fastapi.responses import FileResponse
 
 import os
 
-# Determine base URL
+
 if os.getenv("ENV") == "PROD":
     BASE_URL = "https://click.com"
 else:
-    BASE_URL = "http://localhost:8000"  # local testing
+    BASE_URL = "http://localhost:8000"
 
 app = FastAPI()
 
@@ -62,7 +62,7 @@ async def redirectURL(shortURL: str):
     if not long_url:
         raise HTTPException(status_code=404, detail="Short URL not found")
     
-    return RedirectResponse(url=long_url,status_code=301)
+    return RedirectResponse(url=long_url)
 
 @app.get("/test")
 def test():

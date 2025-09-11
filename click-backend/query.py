@@ -1,6 +1,5 @@
 from datetime import datetime
 from db import get_connection
-from encryption import encode_base62
 
 def get_and_increment_counter():
     conn = get_connection()
